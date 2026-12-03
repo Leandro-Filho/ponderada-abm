@@ -113,7 +113,10 @@ class BlocoEncoder(nn.Module):
         )
 
     def forward(self, x: torch.Tensor):
-        # TODO: bloco do encoder
+        a, pesos = self.atencao(self.norm1(x))   # atenção com pré-normalização
+        x = x + a                                # resíduo 1
+        x = x + self.ff(self.norm2(x))           # feed-forward (pré-norm) + resíduo 2
+        return x, pesos
         raise NotImplementedError("TODO: bloco do encoder")
 
 

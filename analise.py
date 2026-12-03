@@ -26,7 +26,11 @@ def regra_da_maioria(X, k: int) -> np.ndarray:
         [0, 1, 1, 2, 0, 1] -> 1        (três b contra dois a)
         [0, 1, 2, 1, 0]    -> 0        (empate 2 a 2: o menor id)
     """
-    # TODO: regra da maioria
+    X = np.asarray(X)
+    # conta cada símbolo 0..k-1 em cada linha (o M = id k fica de fora)
+    contagens = np.stack([(X == s).sum(axis=1) for s in range(k)], axis=1)  # (n, k)
+    # o mais frequente; argmax já devolve o menor id em caso de empate
+    return contagens.argmax(axis=1)
     raise NotImplementedError("TODO: regra da maioria")
 
 
@@ -58,7 +62,28 @@ def teste_de_troca(modelo, X, p, gap: int, k: int) -> dict:
     Um modelo que resolve o abM de verdade tem segue_troca perto de 1 e
     muda_controle perto de 0.
     """
-    # TODO: teste de troca
+    X = np.asarray(X)
+    p = np.asarray(p)
+    linhas = np.arange(len(X))
+    alvo = p - gap
+    controle = posicao_de_controle(p, gap)
+
+    resp_orig = prever(modelo, X)                      # resposta original
+
+    # troca no ALVO: s -> (s+1) % k
+    X_alvo = X.copy()
+    novo = (X_alvo[linhas, alvo] + 1) % k
+    X_alvo[linhas, alvo] = novo
+    resp_alvo = prever(modelo, X_alvo)
+    segue_troca = float((resp_alvo == novo).mean())   # respondeu o novo símbolo?
+
+    # troca no CONTROLE
+    X_ctrl = X.copy()
+    X_ctrl[linhas, controle] = (X_ctrl[linhas, controle] + 1) % k
+    resp_ctrl = prever(modelo, X_ctrl)
+    muda_controle = float((resp_ctrl != resp_orig).mean())  # a resposta mudou?
+
+    return {"segue_troca": segue_troca, "muda_controle": muda_controle}
     raise NotImplementedError("TODO: teste de troca")
 
 
