@@ -37,3 +37,8 @@ O link deste repositório no GitHub, com:
 - `resultados.json`;
 - `caderno.pdf`;
 - este README com nome, matrícula e o comando dos testes.
+
+
+## Respostas que estavam no card da Ponderada
+
+
